@@ -428,7 +428,7 @@ export default function CapaianProgram() {
           Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="h-[104px] bg-white border border-slate-200 rounded-2xl animate-pulse"
+              className="h-26 bg-white border border-slate-200 rounded-2xl animate-pulse"
             />
           ))
         ) : (
