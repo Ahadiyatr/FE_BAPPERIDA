@@ -15,6 +15,8 @@ const bidang = (ubah: Partial<KesiapanBidang> & { bidangId: number; namaBidang: 
   jumlahSubkegiatan: 4,
   jumlahLengkap: 4,
   jumlahTeragenda: 0,
+  jumlahPendukungTidakDipakai: 0,
+  jumlahPendukungAdhoc: 0,
   butir: [],
   ditandaiPada: null,
   ...ubah,

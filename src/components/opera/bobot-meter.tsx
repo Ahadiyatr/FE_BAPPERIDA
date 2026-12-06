@@ -55,14 +55,14 @@ function Segmen({
     <div
       className={cn(
         "relative overflow-hidden rounded-[3px]",
-        warna === "utama" ? "bg-emerald-100" : "bg-slate-200"
+        warna === "utama" ? "bg-emerald-100" : "bg-sky-100"
       )}
       style={{ flex }}
     >
       <div
         className={cn(
           "absolute inset-y-0 left-0 rounded-[1px] transition-[width] duration-300",
-          warna === "utama" ? "bg-emerald-600" : "bg-slate-500"
+          warna === "utama" ? "bg-emerald-600" : "bg-sky-600"
         )}
         style={{ width: `${isi * 100}%` }}
       />
@@ -166,15 +166,15 @@ export function BobotMeterLegenda({
         </span>
         <strong className="font-mono text-sm tabular text-emerald-700">{persen(bobotUtama)}</strong>
       </div>
-      <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
-        <i className="size-3 shrink-0 rounded-[3px] bg-slate-500" aria-hidden />
+      <div className="flex items-center gap-3 rounded-xl border border-sky-200 bg-sky-50/60 px-3 py-2.5">
+        <i className="size-3 shrink-0 rounded-[3px] bg-sky-600" aria-hidden />
         <span className="min-w-0 flex-1">
-          <span className="block text-xs font-semibold text-slate-800">Aktivitas pendukung</span>
-          <span className="block truncate text-[11px] text-slate-500" title={rincianPendukung}>
+          <span className="block text-xs font-semibold text-sky-900">Aktivitas pendukung</span>
+          <span className="block truncate text-[11px] text-sky-700/75" title={rincianPendukung}>
             {rincianPendukung}
           </span>
         </span>
-        <strong className="font-mono text-sm tabular text-slate-600">{persen(total)}</strong>
+        <strong className="font-mono text-sm tabular text-sky-700">{persen(total)}</strong>
       </div>
       <p className="text-[11px] text-slate-400 sm:col-span-2">
         Warna pekat menunjukkan bagian target yang sudah terealisasi.

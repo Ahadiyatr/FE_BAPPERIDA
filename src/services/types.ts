@@ -279,6 +279,10 @@ export interface KesiapanBidang {
   jumlahLengkap: number
   /** Subkegiatan yang punya minimal satu agenda kalender. Lunak — tidak menghalangi. */
   jumlahTeragenda: number
+  /** Pendukung katalog yang tidak dicentang bidang. Lunak — tidak menghalangi. */
+  jumlahPendukungTidakDipakai: number
+  /** Pendukung ad-hoc tambahan bidang. Lunak — tidak menghalangi. */
+  jumlahPendukungAdhoc: number
   /** Kekurangan yang menghalangi, berbentuk "KODE: pesan." dari backend. */
   butir: string[]
   /** ISO 8601; hanya terisi bila status SIAP. */

@@ -119,6 +119,20 @@ function BarisBidang({
               </span>
             )}
           </p>
+          {(b.jumlahPendukungTidakDipakai > 0 || b.jumlahPendukungAdhoc > 0) && (
+            <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px] font-medium">
+              {b.jumlahPendukungTidakDipakai > 0 && (
+                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-500 line-through decoration-slate-400">
+                  {b.jumlahPendukungTidakDipakai} pendukung tidak dipakai
+                </span>
+              )}
+              {b.jumlahPendukungAdhoc > 0 && (
+                <span className="rounded bg-sky-50 px-1.5 py-0.5 text-sky-700 ring-1 ring-inset ring-sky-200">
+                  +{b.jumlahPendukungAdhoc} pendukung ad-hoc
+                </span>
+              )}
+            </div>
+          )}
           {tahap === 'kurang' && (
             <button
               type="button"

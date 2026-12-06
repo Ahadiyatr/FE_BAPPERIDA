@@ -55,6 +55,8 @@ type KesiapanRow = {
   jumlah_subkegiatan: number;
   jumlah_lengkap: number;
   jumlah_teragenda?: number;
+  jumlah_pendukung_tidak_dipakai?: number;
+  jumlah_pendukung_adhoc?: number;
   butir: string[];
   ditandai_pada?: string | null;
 };
@@ -109,6 +111,8 @@ const kesiapan = (r: KesiapanRow): KesiapanBidang => ({
   jumlahSubkegiatan: r.jumlah_subkegiatan,
   jumlahLengkap: r.jumlah_lengkap,
   jumlahTeragenda: r.jumlah_teragenda ?? 0,
+  jumlahPendukungTidakDipakai: r.jumlah_pendukung_tidak_dipakai ?? 0,
+  jumlahPendukungAdhoc: r.jumlah_pendukung_adhoc ?? 0,
   butir: r.butir ?? [],
   ditandaiPada: r.ditandai_pada ?? null,
 });

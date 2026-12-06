@@ -11,6 +11,7 @@ import { apiMessage } from "@/services/api"
 import { teksOutputKinerja, teksSatuanKinerja } from "@/lib/metadata-kinerja"
 import { BarCapaian, Panel, Th, persen1, warnaCapaian } from "./bagian/ui"
 import { SusunPendukung } from "./rencana/SusunPendukung"
+import { BadgeTipeAktifitas } from "@/components/opera/badge-tipe-aktifitas"
 
 const angka = (n: number) => n.toLocaleString("id-ID", { maximumFractionDigits: 2 })
 
@@ -45,6 +46,7 @@ export default function RencanaSayaDetail() {
   const pendukung = data.aktifitas.filter((a) => a.tipeAktifitas === "PENDUKUNG" && a.dipakai)
   const dapatMencatat = data.periode?.status === "OPEN"
   const dapatMenyusun = data.periode?.status === "DRAFT"
+  const dipakai = data.aktifitas.filter((a) => a.dipakai)
   const jumlahCatatan = data.aktifitas.reduce((n, a) => n + a.jumlahCatatan, 0)
   const jumlahLampiran = data.aktifitas.reduce((n, a) => n + a.jumlahLampiran, 0)
 
@@ -72,12 +74,12 @@ export default function RencanaSayaDetail() {
 
     {dapatMenyusun && <SusunPendukung rencanaId={data.id} aktifitas={data.aktifitas} onBerubah={segarkan} />}
 
-    <Panel judul={`Aktivitas (${data.aktifitas.length})`}>
+    <Panel judul={`Aktivitas (${dipakai.length})`}>
       <div className="overflow-x-auto"><table className="min-w-full divide-y divide-slate-200">
         <thead className="bg-slate-50"><tr><Th>Aktivitas</Th><Th kanan>Bobot</Th><Th kanan>Realisasi</Th><Th kanan>Bobot real.</Th><Th kanan>Catatan / bukti</Th><Th kanan>Tindakan</Th></tr></thead>
-        <tbody className="divide-y divide-slate-100">{data.aktifitas.map((a) => <tr key={a.id} className="hover:bg-slate-50">
-          <td className="max-w-xl px-6 py-3"><span className={`mr-2 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${a.tipeAktifitas === "UTAMA" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{a.tipeAktifitas === "UTAMA" ? "Utama" : "Pendukung"}</span><span className={a.dipakai ? "text-sm text-slate-700" : "text-sm text-slate-400 line-through"}>{a.namaAktifitas}</span>{!a.dipakai && <span className="ml-2 text-xs text-slate-400">tidak dipakai</span>}</td>
-          <td className="px-6 py-3 text-right text-sm tabular">{a.dipakai ? persen1(a.bobotTarget) : "—"}</td><td className="px-6 py-3 text-right text-sm tabular">{angka(a.realisasi)} / {angka(a.target)}<div className="mt-1"><MelebihiTargetBadge realisasi={a.realisasi} target={a.target} /></div></td><td className="px-6 py-3 text-right text-sm tabular">{persen1(a.bobotRealisasi)}</td><td className="px-6 py-3 text-right text-sm tabular">{a.jumlahCatatan} / {a.jumlahLampiran}</td>
+        <tbody className="divide-y divide-slate-100">{dipakai.map((a) => <tr key={a.id} className="hover:bg-slate-50">
+          <td className="max-w-xl px-6 py-3"><BadgeTipeAktifitas tipe={a.tipeAktifitas} className="mr-2" /><span className="text-sm text-slate-700">{a.namaAktifitas}</span></td>
+          <td className="px-6 py-3 text-right text-sm tabular">{persen1(a.bobotTarget)}</td><td className="px-6 py-3 text-right text-sm tabular">{angka(a.realisasi)} / {angka(a.target)}<div className="mt-1"><MelebihiTargetBadge realisasi={a.realisasi} target={a.target} /></div></td><td className="px-6 py-3 text-right text-sm tabular">{persen1(a.bobotRealisasi)}</td><td className="px-6 py-3 text-right text-sm tabular">{a.jumlahCatatan} / {a.jumlahLampiran}</td>
           <td className="whitespace-nowrap px-6 py-3 text-right">{dapatMencatat && <Button size="sm" variant="outline" asChild><Link to={`/realisasi?periode=${data.periode?.id}&aktifitas=${a.id}`}><PencilLine className="size-3.5" /> Catat</Link></Button>}{a.jumlahLampiran > 0 && <Button size="sm" variant="ghost" asChild className="ml-1"><Link to={`/bukti?periode=${data.periode?.id}`}><Database className="size-3.5" /> Bukti</Link></Button>}</td>
         </tr>)}</tbody>
       </table></div>

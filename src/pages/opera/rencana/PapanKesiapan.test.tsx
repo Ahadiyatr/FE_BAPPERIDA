@@ -35,6 +35,8 @@ const bidang = (ubah: Partial<KesiapanBidang> & { bidangId: number; namaBidang: 
   jumlahSubkegiatan: 4,
   jumlahLengkap: 4,
   jumlahTeragenda: 1,
+  jumlahPendukungTidakDipakai: 0,
+  jumlahPendukungAdhoc: 0,
   butir: [],
   ditandaiPada: null,
   ...ubah,
@@ -91,6 +93,19 @@ describe('PapanKesiapan', () => {
 
     expect(screen.getByText('5.01.03.2.02.0001')).toBeTruthy();
     expect(screen.getByText('Target harus lebih dari nol.')).toBeTruthy();
+  });
+
+  it('menandai kustomisasi pendukung bidang tanpa menghalangi', async () => {
+    getPapanKesiapan.mockResolvedValue([
+      bidang({ bidangId: 6, namaBidang: 'Keuangan', jumlahPendukungTidakDipakai: 3, jumlahPendukungAdhoc: 2 }),
+      RINOVA_MENUNGGU,
+    ]);
+    tampilkan();
+    await screen.findByText('3 pendukung tidak dipakai');
+
+    expect(within(baris('Keuangan')).getByText('+2 pendukung ad-hoc')).toBeTruthy();
+    expect(within(baris('Keuangan')).getByRole('button', { name: /Tandai siap/ })).toBeTruthy();
+    expect(within(baris('RINOVA')).queryByText(/pendukung/)).toBeNull();
   });
 
   it('menandai bidang yang lengkap langsung dari papan', async () => {

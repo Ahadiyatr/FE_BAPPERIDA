@@ -9,7 +9,6 @@ import KontrolHalaman from "@/components/Pagination"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { SearchInput } from "@/components/opera/search-input"
-import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -30,6 +29,7 @@ import type { PreviewExcel } from "@/services"
 import { apiMessage } from "@/services/api"
 import { persen1 } from "@/lib/format-angka"
 import { usePaginasi } from "@/lib/paginasi"
+import { BadgeTipeAktifitas } from "@/components/opera/badge-tipe-aktifitas"
 
 const persen = persen1
 
@@ -278,14 +278,7 @@ export default function DataMaster() {
                 {tingkat === "aktifitas" && adalahAktifitas(r) && (
                   <>
                     <TableCell>
-                      <Badge
-                        variant="outline"
-                        className={r.tipeAktifitas === "UTAMA"
-                          ? "border-emerald-600/40 bg-emerald-50 text-emerald-600"
-                          : "border-slate-300/30 bg-slate-100 text-slate-600"}
-                      >
-                        {r.tipeAktifitas === "UTAMA" ? "Utama" : "Pendukung"}
-                      </Badge>
+                      <BadgeTipeAktifitas tipe={r.tipeAktifitas} />
                     </TableCell>
                     <TableCell className="tabular text-right font-mono">
                       {r.flagActive ? persen(r.bobotTarget) : "—"}

@@ -26,6 +26,7 @@ import { persen1 } from "@/lib/format-angka"
 import { teksSatuanKinerja } from "@/lib/metadata-kinerja"
 import { cn } from "@/lib/utils"
 import { apiMessage } from "@/services/api"
+import { BadgeTipeAktifitas } from "@/components/opera/badge-tipe-aktifitas"
 
 const persen = persen1
 
@@ -233,15 +234,7 @@ function Editor({
                   // Ruang sepadan supaya kolom nama tetap sejajar dengan baris pendukung.
                   <span className="size-4 shrink-0" aria-hidden />
                 )}
-                <span
-                  className={cn(
-                    "shrink-0 rounded-xl px-1.5 py-0.5 font-mono text-[11px] tracking-[0.12em] uppercase",
-                    a.tipeAktifitas === "UTAMA" ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-600",
-                    !a.dipakai && "opacity-60"
-                  )}
-                >
-                  {a.tipeAktifitas === "UTAMA" ? "Utama" : "Pendukung"}
-                </span>
+                <BadgeTipeAktifitas tipe={a.tipeAktifitas} className={cn(!a.dipakai && "opacity-60")} />
                 <span className={cn("min-w-0 flex-1 truncate", !a.dipakai && "text-muted-foreground line-through")}>
                   {a.namaAktifitas}
                 </span>

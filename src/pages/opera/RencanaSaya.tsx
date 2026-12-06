@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Eye, ListTree, RefreshCw, Rows3 } from "lucide-react"
+import { Eye, ListTree, PencilLine, RefreshCw, Rows3 } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import KontrolHalaman from "@/components/Pagination"
@@ -12,6 +12,7 @@ import { usePaginasi } from "@/lib/paginasi"
 import { usePeran } from "@/lib/peran"
 import { teksSatuanKinerja } from "@/lib/metadata-kinerja"
 import { BarCapaian, Panel, PilihPeriode, Th, persen1, warnaCapaian } from "./bagian/ui"
+import { BadgeTipeAktifitas } from "@/components/opera/badge-tipe-aktifitas"
 
 type Mode = "subkegiatan" | "aktivitas"
 
@@ -70,6 +71,7 @@ export default function RencanaSaya() {
   const aktivitas = rows.flatMap((r) => r.aktifitas.map((a) => ({ rencana: r, aktivitas: a })))
   const belumAdaBidang = bidangId == null
   const belumAdaPeriode = !memuat && periodeId == null
+  const dapatMenyusun = periodes.find((p) => p.id === periodeId)?.status === "DRAFT"
 
   return <div className="space-y-6">
     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -82,18 +84,20 @@ export default function RencanaSaya() {
       <Button size="sm" variant={mode === "aktivitas" ? "default" : "ghost"} onClick={() => setMode("aktivitas")}><Rows3 className="size-3.5" /> Aktivitas</Button>
     </div>
 
+    {dapatMenyusun && !belumAdaBidang && rows.length > 0 && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Periode masih <b>DRAFT</b>: Anda dapat menambah aktivitas pendukung atau menghilangkan centang pendukung yang tidak dikerjakan. Buka <b>Susun pendukung</b> pada subkegiatan.</div>}
+
     <Panel>
       {memuat ? <p className="p-8 text-center text-sm text-slate-400">Memuat rencana…</p>
         : galat ? <div className="p-8 text-center"><p className="text-sm text-red-600">{galat}</p><Button className="mt-3" size="sm" variant="outline" onClick={() => void muat()}><RefreshCw className="size-3.5" /> Coba lagi</Button></div>
         : belumAdaBidang ? <p className="p-8 text-center text-sm text-slate-500">Akun ini belum ditempatkan pada bidang. Hubungi admin aplikasi untuk menetapkan bidang Anda.</p>
         : belumAdaPeriode ? <p className="p-8 text-center text-sm text-slate-500">Belum ada periode yang dapat ditampilkan.</p>
         : rows.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">Belum ada rencana untuk periode ini.</p>
-        : mode === "subkegiatan" ? <TabelSubkegiatan rows={rows} /> : <TabelAktivitas rows={aktivitas} />}
+        : mode === "subkegiatan" ? <TabelSubkegiatan rows={rows} dapatMenyusun={dapatMenyusun} /> : <TabelAktivitas rows={aktivitas} />}
     </Panel>
   </div>
 }
 
-function TabelSubkegiatan({ rows }: { rows: DetailSubkegiatan[] }) {
+function TabelSubkegiatan({ rows, dapatMenyusun }: { rows: DetailSubkegiatan[]; dapatMenyusun: boolean }) {
   const paginasi = usePaginasi(rows)
   return <><div className="overflow-x-auto"><table className="min-w-full divide-y divide-slate-200">
     <thead className="bg-slate-50"><tr><Th>Subkegiatan</Th><Th>Indikator dan target</Th><Th kanan>Aktivitas</Th><Th kanan>Catatan / bukti</Th><Th kanan>Capaian</Th><Th kanan>Tindakan</Th></tr></thead>
@@ -106,7 +110,7 @@ function TabelSubkegiatan({ rows }: { rows: DetailSubkegiatan[] }) {
         <td className="px-5 py-3 text-right text-sm tabular">{r.aktifitas.length}</td>
         <td className="px-5 py-3 text-right text-sm tabular"><span>{jumlahCatatan}</span><span className="text-slate-300"> / </span><span>{jumlahLampiran}</span></td>
         <td className="min-w-28 px-5 py-3 text-right"><span className={`font-semibold tabular ${warnaCapaian(r.capaian)}`}>{persen1(r.capaian)}</span><div className="ml-auto mt-1.5 w-20"><BarCapaian persen={r.capaian} /></div></td>
-        <td className="px-5 py-3 text-right"><Button size="sm" variant="outline" asChild><Link to={`/rencana-saya/${r.id}`}><Eye className="size-3.5" /> Detail</Link></Button></td>
+        <td className="px-5 py-3 text-right"><Button size="sm" variant={dapatMenyusun ? "default" : "outline"} asChild><Link to={`/rencana-saya/${r.id}`} className="whitespace-nowrap">{dapatMenyusun ? <><PencilLine className="size-3.5" /> Susun pendukung</> : <><Eye className="size-3.5" /> Detail</>}</Link></Button></td>
       </tr>
     })}</tbody>
   </table></div><KontrolHalaman {...paginasi} /></>
@@ -118,7 +122,7 @@ function TabelAktivitas({ rows }: { rows: Array<{ rencana: DetailSubkegiatan; ak
     <thead className="bg-slate-50"><tr><Th>Subkegiatan</Th><Th>Aktivitas</Th><Th>Jenis</Th><Th kanan>Target</Th><Th kanan>Bobot</Th><Th kanan>Realisasi</Th></tr></thead>
     <tbody className="divide-y divide-slate-100">{paginasi.potongan.map(({ rencana, aktivitas: a }) => <tr key={a.id} className="hover:bg-slate-50">
       <td className="max-w-sm px-5 py-3"><p className="font-mono text-xs text-slate-400">{rencana.kodeSubkegiatan}</p><p className="text-sm text-slate-700">{rencana.namaSubkegiatan}</p></td>
-      <td className="px-5 py-3 text-sm">{a.namaAktifitas}</td><td className="px-5 py-3 text-xs">{a.tipeAktifitas}</td><td className="px-5 py-3 text-right text-sm tabular">{angka(a.target)}</td><td className="px-5 py-3 text-right text-sm tabular">{persen1(a.bobotTarget)}</td><td className="px-5 py-3 text-right text-sm tabular">{angka(a.realisasi)}<div className="mt-1"><MelebihiTargetBadge realisasi={a.realisasi} target={a.target} /></div></td>
+      <td className="px-5 py-3 text-sm">{a.namaAktifitas}</td><td className="px-5 py-3"><BadgeTipeAktifitas tipe={a.tipeAktifitas} /></td><td className="px-5 py-3 text-right text-sm tabular">{angka(a.target)}</td><td className="px-5 py-3 text-right text-sm tabular">{persen1(a.bobotTarget)}</td><td className="px-5 py-3 text-right text-sm tabular">{angka(a.realisasi)}<div className="mt-1"><MelebihiTargetBadge realisasi={a.realisasi} target={a.target} /></div></td>
     </tr>)}</tbody>
   </table></div><KontrolHalaman {...paginasi} /></>
 }

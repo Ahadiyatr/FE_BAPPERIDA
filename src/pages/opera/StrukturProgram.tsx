@@ -9,6 +9,7 @@ import type {
   AktifitasDenganBobot, CapaianProgram, Kegiatan, Periode, Program, SubkegiatanStruktur,
 } from "@/services"
 import { BarCapaian, Panel, PilihPeriode, Th, persen1, warnaCapaian } from "./bagian/ui"
+import { BadgeTipeAktifitas } from "@/components/opera/badge-tipe-aktifitas"
 
 export default function StrukturProgram() {
   const [periodes, setPeriodes] = React.useState<Periode[]>([])
@@ -170,7 +171,14 @@ export default function StrukturProgram() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {subs.map((s) => (
-                <tr key={s.indikatorUtamaId} className="cursor-pointer hover:bg-slate-50" onClick={() => setSubAktif(s)}>
+                <tr
+                  key={s.indikatorUtamaId}
+                  aria-selected={subAktif?.indikatorUtamaId === s.indikatorUtamaId}
+                  className={subAktif?.indikatorUtamaId === s.indikatorUtamaId
+                    ? "cursor-pointer bg-emerald-50 shadow-[inset_3px_0_0_var(--color-emerald-600)]"
+                    : "cursor-pointer hover:bg-slate-50"}
+                  onClick={() => setSubAktif(s)}
+                >
                   <td className="px-6 py-3 font-mono text-xs whitespace-nowrap text-slate-400">{s.kode}</td>
                   <td className="max-w-md px-6 py-3 text-sm text-slate-700">
                     <span className="line-clamp-2">{s.nama}</span>
@@ -207,7 +215,7 @@ export default function StrukturProgram() {
                 <tr key={a.id}>
                   <td className="px-6 py-3 font-mono text-xs text-slate-400">{a.kodeIndikator}</td>
                   <td className="px-6 py-3 text-sm text-slate-700">{a.namaIndikator}</td>
-                  <td className="px-6 py-3 text-xs font-medium text-slate-600">{a.tipeAktifitas}</td>
+                  <td className="px-6 py-3"><BadgeTipeAktifitas tipe={a.tipeAktifitas} /></td>
                   <td className="px-6 py-3 text-sm text-slate-500">{a.satuan}</td>
                 </tr>
               ))}

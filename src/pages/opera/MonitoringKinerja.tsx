@@ -26,6 +26,7 @@ import {
   persen1,
   warnaCapaian,
 } from './bagian/ui';
+import { BadgeTipeAktifitas } from "@/components/opera/badge-tipe-aktifitas"
 
 const angka = (n: number) =>
   n.toLocaleString('id-ID', { maximumFractionDigits: 2 });
@@ -472,17 +473,7 @@ export default function MonitoringKinerja() {
                                           </td>
                                           <td className="px-4 py-1.5">
                                             <div className="flex items-center gap-2 pl-16">
-                                              <span
-                                                className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
-                                                  a.tipeAktifitas === 'UTAMA'
-                                                    ? 'bg-emerald-100 text-emerald-700'
-                                                    : 'bg-slate-100 text-slate-600'
-                                                }`}
-                                              >
-                                                {a.tipeAktifitas === 'UTAMA'
-                                                  ? 'Utama'
-                                                  : 'Pendukung'}
-                                              </span>
+                                              <BadgeTipeAktifitas tipe={a.tipeAktifitas} />
                                               <span className="text-slate-600">
                                                 {a.namaAktifitas}
                                               </span>

@@ -33,6 +33,7 @@ import {
 } from "@/lib/filter-aktivitas-realisasi"
 import { apiMessage } from "@/services/api"
 import { BarCapaian, Panel, PilihPeriode, Th, persen1, warnaCapaian } from "./bagian/ui"
+import { BadgeTipeAktifitas } from "@/components/opera/badge-tipe-aktifitas"
 
 const TAB: { id: FilterStatusAktivitas; label: string }[] = [
   { id: "belum", label: "Belum lengkap" },
@@ -407,13 +408,7 @@ export default function CatatRealisasi() {
                   <p className="text-sm line-clamp-2 text-slate-600">{a.namaSubkegiatan}</p>
                 </td>
                 <td className="max-w-xs px-6 py-3">
-                  <span className={`mr-1.5 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
-                    a.tipeAktifitas === "UTAMA"
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-slate-100 text-slate-600"
-                  }`}>
-                    {a.tipeAktifitas === "UTAMA" ? "Utama" : "Pendukung"}
-                  </span>
+                  <BadgeTipeAktifitas tipe={a.tipeAktifitas} className="mr-1.5" />
                   <span className="text-sm text-slate-700">{a.namaAktifitas}</span>
                   {a.jumlahCatatan > 0 && (
                     <p className="mt-0.5 text-xs text-slate-400">

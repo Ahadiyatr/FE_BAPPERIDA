@@ -19,6 +19,7 @@ import {
   PratinjauLampiran, ekstensiBerkas, formatUkuranBerkas, unduhLampiran,
 } from "@/components/opera/pratinjau-lampiran"
 import { BarCapaian, Panel, Th, persen1, warnaCapaian } from "./bagian/ui"
+import { BadgeTipeAktifitas } from "@/components/opera/badge-tipe-aktifitas"
 
 const angka = (n: number) => n.toLocaleString("id-ID", { maximumFractionDigits: 2 })
 
@@ -29,19 +30,6 @@ const warnaStatus: Record<string, string> = {
   DRAFT: "bg-amber-50 text-amber-600",
   OPEN: "bg-emerald-50 text-emerald-700",
   LOCKED: "bg-slate-100 text-slate-600",
-}
-
-function BadgeTipe({ tipe, adhoc }: { tipe: "UTAMA" | "PENDUKUNG"; adhoc?: boolean }) {
-  return (
-    <span
-      className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-4 ${
-        tipe === "UTAMA" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"
-      }`}
-    >
-      {tipe === "UTAMA" ? "Utama" : "Pendukung"}
-      {adhoc && " · ad-hoc"}
-    </span>
-  )
 }
 
 function Fakta({ label, children }: { label: string; children: React.ReactNode }) {
@@ -91,7 +79,7 @@ function TabelAktifitas({
                 <tr className="border-t border-slate-200 bg-slate-50/70 align-top">
                   <td className="px-4 py-2.5">
                     <div className="flex items-start gap-2">
-                      <BadgeTipe tipe={a.tipeAktifitas} adhoc={a.flagAdhoc} />
+                      <BadgeTipeAktifitas tipe={a.tipeAktifitas}>{a.flagAdhoc && " · ad-hoc"}</BadgeTipeAktifitas>
                       <span className="line-clamp-2 text-sm font-medium text-slate-800">
                         {a.namaAktifitas}
                       </span>

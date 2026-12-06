@@ -25,6 +25,7 @@ import {
   persen1,
   warnaCapaian,
 } from './bagian/ui';
+import { BadgeTipeAktifitas } from "@/components/opera/badge-tipe-aktifitas"
 
 const angka = (n: number) =>
   n.toLocaleString('id-ID', { maximumFractionDigits: 2 });
@@ -125,15 +126,7 @@ function KartuSubkegiatan({
             {s.aktifitas.map(a => (
               <tr key={a.indikatorBidangId}>
                 <td className="py-1.5 pr-3">
-                  <span
-                    className={`mr-1.5 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
-                      a.tipeAktifitas === 'UTAMA'
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-slate-100 text-slate-600'
-                    }`}
-                  >
-                    {a.tipeAktifitas === 'UTAMA' ? 'Utama' : 'Pendukung'}
-                  </span>
+                  <BadgeTipeAktifitas tipe={a.tipeAktifitas} className="mr-1.5" />
                   <span className="text-slate-700">{a.namaAktifitas}</span>
                   {a.jumlahCatatan === 0 && (
                     <span className="ml-1.5 text-[11px] text-amber-600">
