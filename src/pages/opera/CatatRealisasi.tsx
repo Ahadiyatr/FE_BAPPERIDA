@@ -44,15 +44,25 @@ const TAB: { id: FilterStatusAktivitas; label: string }[] = [
 const angka1 = (n: number) =>
   n.toLocaleString("id-ID", { maximumFractionDigits: 2 })
 
+// Backend menolak tanggal kegiatan di luar rentang periode; hari ini dijepit ke rentang itu sebagai bawaan.
+function tanggalBawaan(periode?: Periode): string {
+  const hariIni = kunciTanggal(new Date())
+  if (!periode) return hariIni
+  if (hariIni < periode.tanggalMulai) return periode.tanggalMulai
+  if (hariIni > periode.tanggalSelesai) return periode.tanggalSelesai
+  return hariIni
+}
+
 function FormCatat({
-  baris, onTutup, onTersimpan,
+  baris, periode, onTutup, onTersimpan,
 }: {
   baris: AktifitasPencatatan
+  periode?: Periode
   onTutup: () => void
   onTersimpan: () => void
 }) {
   const { bidangId } = usePeran()
-  const [tanggal, setTanggal] = React.useState(() => kunciTanggal(new Date()))
+  const [tanggal, setTanggal] = React.useState(() => tanggalBawaan(periode))
   const [jumlah, setJumlah] = React.useState("1")
   const [keterangan, setKeterangan] = React.useState("")
   const [bukti, setBukti] = React.useState<File[]>([])
@@ -130,7 +140,7 @@ function FormCatat({
               <span className="block mb-1 text-xs font-semibold tracking-wider uppercase text-slate-500">
                 Tanggal kegiatan
               </span>
-              <Input type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} />
+              <Input type="date" value={tanggal} min={periode?.tanggalMulai} max={periode?.tanggalSelesai} onChange={(e) => setTanggal(e.target.value)} />
             </label>
             <label className="block">
               <span className="block mb-1 text-xs font-semibold tracking-wider uppercase text-slate-500">
@@ -209,7 +219,7 @@ function FormCatat({
   )
 }
 
-export function RiwayatRealisasi({ baris, bolehUbah, onTutup, onTersimpan }: { baris: AktifitasPencatatan; bolehUbah: boolean; onTutup: () => void; onTersimpan: () => void }) {
+export function RiwayatRealisasi({ baris, periode, bolehUbah, onTutup, onTersimpan }: { baris: AktifitasPencatatan; periode?: Periode; bolehUbah: boolean; onTutup: () => void; onTersimpan: () => void }) {
   const [data, setData] = React.useState<RealisasiKegiatan[] | null>(null)
   const [edit, setEdit] = React.useState<RealisasiKegiatan | null>(null)
   const [hapus, setHapus] = React.useState<RealisasiKegiatan | null>(null)
@@ -226,7 +236,7 @@ export function RiwayatRealisasi({ baris, bolehUbah, onTutup, onTersimpan }: { b
   async function lakukanSimpanEdit() { if (!edit) return; setProses(true); try { await ubahRealisasi(edit.id, { tanggalKegiatan: tanggal, jumlahRealisasi: Number(jumlah), keterangan }); setEdit(null); await muat(); onTersimpan() } catch (e) { setGalat(apiMessage(e, "Gagal mengubah realisasi.")) } finally { setProses(false) } }
   function simpanEdit() { if (!edit || !Number.isSafeInteger(Number(jumlah)) || Number(jumlah) < 0 || totalSetelahKoreksi == null) return; if (baris.target > 0 && totalSetelahKoreksi > baris.target) { setKonfirmasiEdit(true); return } void lakukanSimpanEdit() }
   async function konfirmasiHapus() { if (!hapus) return; setProses(true); try { await hapusRealisasi(hapus.id); setHapus(null); await muat(); onTersimpan() } catch (e) { setGalat(apiMessage(e, "Gagal menghapus realisasi.")) } finally { setProses(false) } }
-  return <Dialog open onOpenChange={(o) => !o && onTutup()}><DialogContent className="sm:max-w-lg"><DialogHeader><DialogTitle>Riwayat realisasi</DialogTitle><DialogDescription>{baris.namaAktifitas} · perubahan capaian dihitung ulang saat disimpan.</DialogDescription>{baris.realisasi > baris.target && <div className="pt-1"><MelebihiTargetBadge realisasi={baris.realisasi} target={baris.target} /></div>}</DialogHeader><div className="space-y-2 max-h-72 overflow-auto">{data === null ? <p className="text-sm text-slate-500">Memuat…</p> : data.length === 0 ? <p className="text-sm text-slate-500">Belum ada catatan.</p> : data.map((item) => <div className="rounded-lg border p-3 text-sm" key={item.id}><div className="flex justify-between gap-2"><span>{item.tanggalKegiatan} · <b>{angka1(item.jumlahRealisasi)}</b></span>{bolehUbah && <span className="flex gap-1"><Button size="icon" variant="ghost" aria-label={`Koreksi catatan ${item.tanggalKegiatan} · ${angka1(item.jumlahRealisasi)}`} title="Koreksi catatan" onClick={() => mulaiEdit(item)}><PencilLine className="size-4" /></Button><Button size="icon" variant="ghost" className="text-red-600" aria-label={`Hapus catatan ${item.tanggalKegiatan} · ${angka1(item.jumlahRealisasi)}`} title="Hapus catatan" onClick={() => setHapus(item)}><Trash2 className="size-4" /></Button></span>}</div>{item.keterangan && <p className="mt-1 text-slate-500">{item.keterangan}</p>}</div>)}</div>{galat && <p className="text-sm text-red-600">{galat}</p>}{edit && <div className="space-y-2 border-t pt-3"><p className="font-medium text-sm">Koreksi catatan</p><div className="grid grid-cols-2 gap-2"><Input type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} /><Input type="number" step="1" min="0" max={Number.MAX_SAFE_INTEGER} value={jumlah} onChange={(e) => setJumlah(e.target.value)} /></div><Textarea value={keterangan} onChange={(e) => setKeterangan(e.target.value)} placeholder="Keterangan" /><p className="text-xs text-slate-500">Pratinjau total aktivitas: {angka1(baris.realisasi)} → {totalSetelahKoreksi == null ? "—" : angka1(totalSetelahKoreksi)} dari {angka1(baris.target)}. Server menghitung ulang bobot dan capaian saat koreksi disimpan.</p>{totalSetelahKoreksi != null && totalSetelahKoreksi > baris.target && <p className="text-xs text-amber-700">Koreksi ini melebihi target dan akan meminta konfirmasi sebelum disimpan.</p>}<Button size="sm" disabled={proses} onClick={() => simpanEdit()}>{proses ? "Menyimpan…" : "Simpan koreksi"}</Button></div>}{hapus && <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm"><p>Hapus catatan {hapus.tanggalKegiatan} sebesar {angka1(hapus.jumlahRealisasi)}? Capaian aktivitas dan subkegiatan akan dihitung ulang.</p><div className="mt-2 flex gap-2"><Button size="sm" variant="outline" onClick={() => setHapus(null)}>Batal</Button><Button size="sm" variant="destructive" disabled={proses} onClick={() => void konfirmasiHapus()}>Hapus</Button></div></div>}<DialogFooter><Button variant="outline" onClick={onTutup}>Tutup</Button></DialogFooter><KonfirmasiRealisasiMelebihiTarget open={konfirmasiEdit} total={totalSetelahKoreksi ?? 0} target={baris.target} onPeriksaKembali={() => setKonfirmasiEdit(false)} onTetapSimpan={() => { setKonfirmasiEdit(false); void lakukanSimpanEdit() }} /></DialogContent></Dialog>
+  return <Dialog open onOpenChange={(o) => !o && onTutup()}><DialogContent className="sm:max-w-lg"><DialogHeader><DialogTitle>Riwayat realisasi</DialogTitle><DialogDescription>{baris.namaAktifitas} · perubahan capaian dihitung ulang saat disimpan.</DialogDescription>{baris.realisasi > baris.target && <div className="pt-1"><MelebihiTargetBadge realisasi={baris.realisasi} target={baris.target} /></div>}</DialogHeader><div className="space-y-2 max-h-72 overflow-auto">{data === null ? <p className="text-sm text-slate-500">Memuat…</p> : data.length === 0 ? <p className="text-sm text-slate-500">Belum ada catatan.</p> : data.map((item) => <div className="rounded-lg border p-3 text-sm" key={item.id}><div className="flex justify-between gap-2"><span>{item.tanggalKegiatan} · <b>{angka1(item.jumlahRealisasi)}</b></span>{bolehUbah && <span className="flex gap-1"><Button size="icon" variant="ghost" aria-label={`Koreksi catatan ${item.tanggalKegiatan} · ${angka1(item.jumlahRealisasi)}`} title="Koreksi catatan" onClick={() => mulaiEdit(item)}><PencilLine className="size-4" /></Button><Button size="icon" variant="ghost" className="text-red-600" aria-label={`Hapus catatan ${item.tanggalKegiatan} · ${angka1(item.jumlahRealisasi)}`} title="Hapus catatan" onClick={() => setHapus(item)}><Trash2 className="size-4" /></Button></span>}</div>{item.keterangan && <p className="mt-1 text-slate-500">{item.keterangan}</p>}</div>)}</div>{galat && <p className="text-sm text-red-600">{galat}</p>}{edit && <div className="space-y-2 border-t pt-3"><p className="font-medium text-sm">Koreksi catatan</p><div className="grid grid-cols-2 gap-2"><Input type="date" value={tanggal} min={periode?.tanggalMulai} max={periode?.tanggalSelesai} onChange={(e) => setTanggal(e.target.value)} /><Input type="number" step="1" min="0" max={Number.MAX_SAFE_INTEGER} value={jumlah} onChange={(e) => setJumlah(e.target.value)} /></div><Textarea value={keterangan} onChange={(e) => setKeterangan(e.target.value)} placeholder="Keterangan" /><p className="text-xs text-slate-500">Pratinjau total aktivitas: {angka1(baris.realisasi)} → {totalSetelahKoreksi == null ? "—" : angka1(totalSetelahKoreksi)} dari {angka1(baris.target)}. Server menghitung ulang bobot dan capaian saat koreksi disimpan.</p>{totalSetelahKoreksi != null && totalSetelahKoreksi > baris.target && <p className="text-xs text-amber-700">Koreksi ini melebihi target dan akan meminta konfirmasi sebelum disimpan.</p>}<Button size="sm" disabled={proses} onClick={() => simpanEdit()}>{proses ? "Menyimpan…" : "Simpan koreksi"}</Button></div>}{hapus && <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm"><p>Hapus catatan {hapus.tanggalKegiatan} sebesar {angka1(hapus.jumlahRealisasi)}? Capaian aktivitas dan subkegiatan akan dihitung ulang.</p><div className="mt-2 flex gap-2"><Button size="sm" variant="outline" onClick={() => setHapus(null)}>Batal</Button><Button size="sm" variant="destructive" disabled={proses} onClick={() => void konfirmasiHapus()}>Hapus</Button></div></div>}<DialogFooter><Button variant="outline" onClick={onTutup}>Tutup</Button></DialogFooter><KonfirmasiRealisasiMelebihiTarget open={konfirmasiEdit} total={totalSetelahKoreksi ?? 0} target={baris.target} onPeriksaKembali={() => setKonfirmasiEdit(false)} onTetapSimpan={() => { setKonfirmasiEdit(false); void lakukanSimpanEdit() }} /></DialogContent></Dialog>
 }
 
 export default function CatatRealisasi() {
@@ -446,9 +456,9 @@ export default function CatatRealisasi() {
       </Panel>}
 
       {form && (
-        <FormCatat baris={form} onTutup={() => setForm(null)} onTersimpan={() => void muat()} />
+        <FormCatat baris={form} periode={periodeTerpilih} onTutup={() => setForm(null)} onTersimpan={() => void muat()} />
       )}
-      {riwayat && <RiwayatRealisasi baris={riwayat} bolehUbah={dapatMencatat && peran === "admin_bidang"} onTutup={() => setRiwayat(null)} onTersimpan={() => void muat()} />}
+      {riwayat && <RiwayatRealisasi baris={riwayat} periode={periodeTerpilih} bolehUbah={dapatMencatat && peran === "admin_bidang"} onTutup={() => setRiwayat(null)} onTersimpan={() => void muat()} />}
     </div>
   )
 }

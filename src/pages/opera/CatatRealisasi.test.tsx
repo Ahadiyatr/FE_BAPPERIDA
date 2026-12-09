@@ -60,6 +60,19 @@ describe('RiwayatRealisasi — tombol ikon punya nama aksesibel', () => {
     expect(screen.getByRole('button', { name: 'Hapus' })).toBeTruthy();
   });
 
+  it('membatasi tanggal koreksi ke rentang periode', async () => {
+    const periode = { tanggalMulai: '2026-10-01', tanggalSelesai: '2026-12-31' } as Parameters<typeof RiwayatRealisasi>[0]['periode'];
+    const { container } = render(
+      <RiwayatRealisasi baris={baris} periode={periode} bolehUbah onTutup={vi.fn()} onTersimpan={vi.fn()} />,
+    );
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Koreksi catatan 2026-10-19 · 12' }));
+
+    const tanggal = container.ownerDocument.querySelector('input[type="date"]') as HTMLInputElement;
+    expect(tanggal.min).toBe('2026-10-01');
+    expect(tanggal.max).toBe('2026-12-31');
+  });
+
   it('tidak menampilkan tombol ubah dan hapus saat pencatatan tidak dibuka', async () => {
     tampilkan(false);
 
