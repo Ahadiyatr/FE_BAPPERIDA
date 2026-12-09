@@ -108,5 +108,18 @@ describe('RencanaSayaDetail — admin bidang menyusun pendukung saat DRAFT', () 
     await screen.findByText('Subkegiatan Uji S1');
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.queryByPlaceholderText('Nama aktivitas pendukung')).toBeNull();
+    expect(screen.getByText(/Penyusunan aktivitas pendukung sedang ditutup/)).toBeTruthy();
+  });
+
+  // §2l: saat OPEN penyusunan mengikuti bolehSusunPendukung dari backend, bukan status DRAFT.
+  it('menawarkan penyusunan saat periode OPEN bila akses dibuka admin aplikasi', async () => {
+    const buka = detail('OPEN');
+    svc.getRencanaSayaDetail.mockResolvedValue({ ...buka, periode: { ...buka.periode, bolehSusunPendukung: true } });
+    tampilkan();
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Pakai S1 Pendukung P1' }));
+    await waitFor(() => expect(svc.setDipakaiAktifitas).toHaveBeenCalledWith(2, false));
+    expect(screen.getByText(/dibuka admin aplikasi/)).toBeTruthy();
+    expect(screen.queryByText(/sedang ditutup/)).toBeNull();
   });
 });
