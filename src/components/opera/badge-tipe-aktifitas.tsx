@@ -2,7 +2,6 @@ import type { ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 
-/** Satu sumber warna UTAMA/PENDUKUNG supaya kedua jenis aktivitas tetap kontras di semua layar. */
 export function BadgeTipeAktifitas({ tipe, className, children }: {
   tipe: "UTAMA" | "PENDUKUNG"
   className?: string
