@@ -33,12 +33,13 @@ const persen = persen1
 /* ── kolom 3: pemeriksaan ──────────────────────────────────── */
 
 function PanelPemeriksaan({
-  hasil, baris, status, statusPeriode, onPilih, onTandai, sedangMenandai,
+  hasil, baris, status, statusPeriode, bypass, onPilih, onTandai, sedangMenandai,
 }: {
   hasil: HasilPemeriksaan | null
   baris: BarisRencana[]
   status: "DRAFT" | "SIAP"
   statusPeriode: "DRAFT" | "OPEN" | "LOCKED"
+  bypass: boolean
   onPilih: (id: number) => void
   onTandai: (s: "DRAFT" | "SIAP") => void
   sedangMenandai: boolean
@@ -96,7 +97,9 @@ function PanelPemeriksaan({
       <div className="border-t p-3">
         {statusPeriode !== "DRAFT" ? (
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Periode sudah {statusPeriode === "OPEN" ? "dibuka" : "terkunci"}. Tahap kesiapan sudah berakhir dan rencana tidak dapat diubah.
+            {statusPeriode === "OPEN"
+              ? `Periode sudah dibuka. Tahap kesiapan sudah berakhir; target tidak dapat diubah.${bypass ? "" : " Aktivitas pendukung hanya dapat disusun saat akses dibuka di layar Periode."}`
+              : "Periode sudah terkunci. Tahap kesiapan sudah berakhir dan rencana tidak dapat diubah."}
           </p>
         ) : status === "SIAP" ? (
           <Button variant="outline" className="w-full" onClick={() => onTandai("DRAFT")} disabled={sedangMenandai}>
@@ -125,10 +128,12 @@ function PanelPemeriksaan({
 /* ── kolom 2: editor satu subkegiatan ──────────────────────── */
 
 function Editor({
-  baris, dapatDisunting, onBerubah, onGalat,
+  baris, dapatDisunting, dapatSusunPendukung, bypass, onBerubah, onGalat,
 }: {
   baris: BarisRencana
   dapatDisunting: boolean
+  dapatSusunPendukung: boolean
+  bypass: boolean
   onBerubah: () => Promise<void>
   onGalat: (p: string) => void
 }) {
@@ -212,7 +217,7 @@ function Editor({
         <div className="divide-y rounded-xl border">
           {baris.aktifitas.map((a) => {
             const pendukungBaris = a.tipeAktifitas === "PENDUKUNG"
-            const terkunci = alasanCentangTerkunci(a, baris.aktifitas, !!dapatDisunting)
+            const terkunci = alasanCentangTerkunci(a, baris.aktifitas, dapatSusunPendukung)
             return (
               <div
                 key={a.id}
@@ -251,7 +256,7 @@ function Editor({
                 <span className="tabular w-14 shrink-0 text-right font-mono text-xs text-muted-foreground">
                   {a.dipakai ? persen(a.bobotTarget) : "—"}
                 </span>
-                {dapatDisunting && a.flagAdhoc && pendukungBaris && (
+                {dapatSusunPendukung && a.flagAdhoc && pendukungBaris && (
                   <Button
                     variant="ghost" size="icon-xs"
                     title="Hapus aktivitas ad-hoc permanen"
@@ -264,16 +269,17 @@ function Editor({
             )
           })}
         </div>
-        {dapatDisunting && (
+        {dapatSusunPendukung && (
           <p className="text-[11px] text-muted-foreground">
             Hilangkan centang untuk pendukung yang tidak dikerjakan bidang ini — 30% dibagi
             ulang ke <b>{pendukung.length}</b> pendukung yang tersisa, dan centangnya bisa
-            dipasang lagi selama periode masih draf.
+            dipasang lagi selama penyusunan masih terbuka.
+            {!dapatDisunting && !bypass && " Periode sudah OPEN: capaian subkegiatan ikut berubah."}
           </p>
         )}
       </div>
 
-      {dapatDisunting ? (
+      {dapatSusunPendukung ? (
       <div className="space-y-2 rounded-xl border bg-muted/40 p-3">
         <Eyebrow>Tambah aktivitas pendukung</Eyebrow>
         <div className="flex flex-wrap gap-2">
@@ -314,7 +320,7 @@ function Editor({
       </div>
       ) : (
         <p className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500">
-          Rencana hanya dapat diubah saat periode berstatus DRAFT.
+          Aktivitas pendukung tidak dapat disusun: periode sudah LOCKED, atau akses susun pendukung belum dibuka di layar Periode.
         </p>
       )}
     </div>
@@ -369,6 +375,7 @@ export default function RencanaBidang() {
 
   const terpilih = rencana?.baris.find((b) => b.subkegiatanBidang.id === pilih) ?? null
   const dapatDisunting = rencana?.periode.status === "DRAFT"
+  const dapatSusunPendukung = !!rencana?.periode.bolehSusunPendukung
   const kodeBermasalah = React.useMemo(
     () => new Set((hasil?.butir ?? []).map((butir) => butir.rincian.split(":", 1)[0])),
     [hasil]
@@ -534,7 +541,7 @@ export default function RencanaBidang() {
           )}
           {terpilih && (
             <>
-              <Editor baris={terpilih} dapatDisunting={dapatDisunting} onBerubah={muat} onGalat={setGalat} />
+              <Editor baris={terpilih} dapatDisunting={dapatDisunting} dapatSusunPendukung={dapatSusunPendukung} bypass={!!rencana?.periode.bypassAksesPendukung} onBerubah={muat} onGalat={setGalat} />
               {dapatDisunting && <div className="border-t px-4 py-3">
                 <Button
                   variant="ghost" size="sm"
@@ -552,6 +559,7 @@ export default function RencanaBidang() {
           baris={rencana?.baris ?? []}
           status={rencana?.status ?? "DRAFT"}
           statusPeriode={rencana?.periode.status ?? "DRAFT"}
+          bypass={!!rencana?.periode.bypassAksesPendukung}
           onPilih={setPilih}
           onTandai={(s) => void tandai(s)}
           sedangMenandai={menandai}

@@ -58,6 +58,7 @@ function detail(
       tanggalMulai: '2026-04-01',
       tanggalSelesai: '2026-06-30',
       status,
+      bolehSusunPendukung: status === 'DRAFT',
     },
     status: 'DRAFT',
     baris: [

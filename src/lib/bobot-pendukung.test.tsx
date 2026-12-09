@@ -70,8 +70,8 @@ describe('alasanCentangTerkunci', () => {
     expect(alasanCentangTerkunci(utama, tiga, true)).toMatch(/utama/i);
   });
 
-  it('mengunci saat periode bukan DRAFT', () => {
-    expect(alasanCentangTerkunci(tiga[1], tiga, false)).toMatch(/DRAFT/);
+  it('mengunci saat penyusunan pendukung tertutup', () => {
+    expect(alasanCentangTerkunci(tiga[1], tiga, false)).toMatch(/tertutup/);
   });
 
   it('mengunci pendukung yang sudah punya realisasi', () => {

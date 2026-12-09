@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Calculator, Lock, LockOpen, Plus, Trash2 } from "lucide-react"
+import { Calculator, Lock, LockOpen, PencilLine, Plus, Trash2 } from "lucide-react"
 
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
   cekSyaratBuka, getCapaianPeriode, getDokumen, getPeriode, hapusPeriode, hitungUlangCapaian,
-  simpanPeriode, ubahStatusPeriode,
+  simpanPeriode, ubahAksesPendukung, ubahStatusPeriode,
 } from "@/services"
 import { apiMessage } from "@/services/api"
 import { usePaginasi } from "@/lib/paginasi"
@@ -68,6 +68,15 @@ export default function PeriodeLayar() {
     try { await ubahStatusPeriode(p.id, ke); await muat() }
     catch (e) { setGalat(apiMessage(e, "Gagal mengubah status periode.")) }
     finally { setKonfirmasi(null) }
+  }
+
+  async function ubahAkses(p: Periode, buka: boolean) {
+    setGalat(null); setPesan(null)
+    try {
+      await ubahAksesPendukung(p.id, buka)
+      setPesan(`Akses susun pendukung ${p.namaPeriode} ${buka ? "dibuka" : "ditutup"}.`)
+      await muat()
+    } catch (e) { setGalat(apiMessage(e, "Gagal mengubah akses susun pendukung.")) }
   }
 
   async function jalankanHitungUlang() {
@@ -152,6 +161,15 @@ export default function PeriodeLayar() {
                         onClick={() => setKonfirmasi({ p, ke: "OPEN" })}
                       >
                         <LockOpen className="w-3.5 h-3.5" /> Buka
+                      </Button>
+                    )}
+                    {p.status === "OPEN" && !p.bypassAksesPendukung && (
+                      <Button
+                        size="sm" variant={p.aksesPendukung ? "default" : "outline"} className="mr-1"
+                        title={p.aksesPendukung ? "Admin bidang sedang bisa menyusun aktivitas pendukung" : "Izinkan admin bidang menyusun aktivitas pendukung"}
+                        onClick={() => void ubahAkses(p, !p.aksesPendukung)}
+                      >
+                        <PencilLine className="w-3.5 h-3.5" /> {p.aksesPendukung ? "Tutup akses pendukung" : "Buka akses pendukung"}
                       </Button>
                     )}
                     {p.status === "OPEN" && (

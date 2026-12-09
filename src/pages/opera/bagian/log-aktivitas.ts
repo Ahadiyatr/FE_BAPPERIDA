@@ -24,6 +24,8 @@ export const META_AKSI: Record<AksiLog, MetaAksi> = {
   PULIHKAN: { label: "Pulihkan", grup: "master", nada: "positif", berat: 0, kerja: "Memulihkan" },
   BUKA_PERIODE: { label: "Buka periode", grup: "rencana", nada: "waspada", berat: 1 },
   KUNCI_PERIODE: { label: "Kunci periode", grup: "rencana", nada: "waspada", berat: 2 },
+  BUKA_AKSES_PENDUKUNG: { label: "Buka akses pendukung", grup: "rencana", nada: "waspada", berat: 1 },
+  TUTUP_AKSES_PENDUKUNG: { label: "Tutup akses pendukung", grup: "rencana", nada: "netral", berat: 0 },
   UBAH_BOBOT: { label: "Ubah bobot", grup: "rencana", nada: "waspada", berat: 1, kerja: "Mengubah bobot" },
   SALIN_RENCANA: { label: "Salin rencana", grup: "rencana", nada: "waspada", berat: 1 },
   TANDAI_SIAP: { label: "Tandai siap", grup: "rencana", nada: "positif", berat: 0 },

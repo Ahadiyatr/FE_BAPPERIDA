@@ -86,6 +86,9 @@ export interface Periode {
   status: StatusPeriode
   /** Jumlah penugasan subkegiatan; dipakai untuk menentukan DRAFT kosong yang dapat dibersihkan. */
   jumlahRencana?: number
+  aksesPendukung?: boolean
+  bypassAksesPendukung?: boolean
+  bolehSusunPendukung?: boolean
 }
 
 /** USERS. Satu user memegang SATU bidang (keputusan produk 28 Agustus 2026),
@@ -662,7 +665,7 @@ export interface DokumenDenganIsi extends Dokumen {
 /** Mengikuti `TransLogAktivitas::AKSI` di backend — tambah di sana dulu. */
 export type AksiLog =
   | "BUAT" | "UBAH" | "HAPUS" | "NONAKTIFKAN" | "AKTIFKAN" | "PULIHKAN"
-  | "BUKA_PERIODE" | "KUNCI_PERIODE"
+  | "BUKA_PERIODE" | "KUNCI_PERIODE" | "BUKA_AKSES_PENDUKUNG" | "TUTUP_AKSES_PENDUKUNG"
   | "UBAH_BOBOT" | "TANDAI_SIAP" | "BATAL_SIAP" | "SALIN_RENCANA"
   | "CATAT_REALISASI" | "UNGGAH_BUKTI"
   | "LOGIN" | "GAGAL_LOGIN" | "LOGOUT"

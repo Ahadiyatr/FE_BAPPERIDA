@@ -33,12 +33,12 @@ export function bagiBobotPendukung(n: number): number[] {
 export function alasanCentangTerkunci(
   aktifitas: IndikatorBidang,
   semuaAktifitas: IndikatorBidang[],
-  periodeDraft: boolean,
+  periodeTerbuka: boolean,
 ): string | null {
   if (aktifitas.tipeAktifitas !== 'PENDUKUNG')
     return 'Aktivitas utama memegang bobot 70% dan tidak bisa dilepas.';
-  if (!periodeDraft)
-    return 'Hanya bisa diubah saat periode berstatus DRAFT.';
+  if (!periodeTerbuka)
+    return 'Penyusunan pendukung sedang tertutup (periode LOCKED atau akses belum dibuka).';
   if (aktifitas.dipakai && aktifitas.realisasi > 0)
     return 'Sudah ada realisasi tercatat pada aktivitas ini.';
   if (aktifitas.dipakai && pendukungDipakai(semuaAktifitas).length <= 1)

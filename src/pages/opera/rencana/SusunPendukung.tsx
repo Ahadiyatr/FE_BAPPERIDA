@@ -19,11 +19,12 @@ import { Panel, persen1 } from "../bagian/ui"
  * untuk peran bidang. Backend tetap penegak akhir (pendukung terakhir, status periode).
  */
 export function SusunPendukung({
-  rencanaId, aktifitas, onBerubah,
+  rencanaId, aktifitas, onBerubah, periodeOpen = false,
 }: {
   rencanaId: number
   aktifitas: DetailAktifitas[]
   onBerubah: () => Promise<void>
+  periodeOpen?: boolean
 }) {
   const [sibuk, setSibuk] = React.useState(false)
   const [galat, setGalat] = React.useState<string | null>(null)
@@ -46,8 +47,8 @@ export function SusunPendukung({
       <div className="space-y-3 p-4">
         <p className="text-sm text-slate-500">
           Hilangkan centang untuk pendukung yang tidak dikerjakan bidang periode ini — 30% dibagi
-          ulang ke pendukung yang tersisa. Setiap perubahan membatalkan status siap bidang, jadi
-          admin aplikasi perlu menandainya ulang.
+          ulang ke pendukung yang tersisa.
+          {!periodeOpen && " Setiap perubahan membatalkan status siap bidang, jadi admin aplikasi perlu menandainya ulang."}
         </p>
 
         <div className="divide-y rounded-xl border">

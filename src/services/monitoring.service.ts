@@ -234,6 +234,8 @@ export interface DetailAktifitas extends MonitoringAktifitas {
 export interface DetailPeriode extends MonitoringPeriode {
   tanggalMulai: string
   tanggalSelesai: string
+  bolehSusunPendukung: boolean
+  bypassAksesPendukung: boolean
 }
 
 export interface DetailSubkegiatan {
@@ -292,6 +294,8 @@ export type DetailSubkegiatanRow = {
     status: StatusPeriode
     tanggal_mulai: string
     tanggal_selesai: string
+    boleh_susun_pendukung: boolean
+    bypass_akses_pendukung: boolean
   } | null
   aktifitas: DetAktifitasRow[]
 }
@@ -340,6 +344,8 @@ export const mapDetailSubkegiatan = (s: DetailSubkegiatanRow): DetailSubkegiatan
           status: s.periode.status,
           tanggalMulai: s.periode.tanggal_mulai,
           tanggalSelesai: s.periode.tanggal_selesai,
+          bolehSusunPendukung: s.periode.boleh_susun_pendukung,
+          bypassAksesPendukung: s.periode.bypass_akses_pendukung,
         }
       : null,
   aktifitas: (s.aktifitas ?? []).map(detAktifitas),

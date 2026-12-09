@@ -33,7 +33,7 @@ const detail = (status: string, aktifitas = [
   id: 9, kodeProgram: '9.9.1', namaProgram: 'Program', kodeKegiatan: '9.9.1.01', namaKegiatan: 'Kegiatan',
   kodeSubkegiatan: '9.9.1.01.1', namaSubkegiatan: 'Subkegiatan Uji S1', indikatorKinerja: 'Indikator',
   outputKinerja: '', target: 10, satuan: 'dokumen', capaian: 0, bidang: { id: 1, namaBidang: 'P2EPD' },
-  periode: { id: 5, namaPeriode: 'Triwulan I 2027', status, tanggalMulai: '2027-01-01', tanggalSelesai: '2027-03-31' },
+  periode: { id: 5, namaPeriode: 'Triwulan I 2027', status, tanggalMulai: '2027-01-01', tanggalSelesai: '2027-03-31', bolehSusunPendukung: status === 'DRAFT', bypassAksesPendukung: false },
   aktifitas,
 });
 

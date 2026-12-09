@@ -71,7 +71,9 @@ export default function RencanaSaya() {
   const aktivitas = rows.flatMap((r) => r.aktifitas.map((a) => ({ rencana: r, aktivitas: a })))
   const belumAdaBidang = bidangId == null
   const belumAdaPeriode = !memuat && periodeId == null
-  const dapatMenyusun = periodes.find((p) => p.id === periodeId)?.status === "DRAFT"
+  const periodeTerpilih = periodes.find((p) => p.id === periodeId)
+  const statusPeriode = periodeTerpilih?.status
+  const dapatMenyusun = !!periodeTerpilih?.bolehSusunPendukung
 
   return <div className="space-y-6">
     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -84,7 +86,8 @@ export default function RencanaSaya() {
       <Button size="sm" variant={mode === "aktivitas" ? "default" : "ghost"} onClick={() => setMode("aktivitas")}><Rows3 className="size-3.5" /> Aktivitas</Button>
     </div>
 
-    {dapatMenyusun && !belumAdaBidang && rows.length > 0 && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Periode masih <b>DRAFT</b>: Anda dapat menambah aktivitas pendukung atau menghilangkan centang pendukung yang tidak dikerjakan. Buka <b>Susun pendukung</b> pada subkegiatan.</div>}
+    {dapatMenyusun && !(statusPeriode === "OPEN" && periodeTerpilih?.bypassAksesPendukung) && !belumAdaBidang && rows.length > 0 && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{statusPeriode === "OPEN" ? <>Akses susun pendukung <b>dibuka admin aplikasi</b>: Anda dapat</> : <>Periode berstatus <b>DRAFT</b>: Anda dapat</>} menambah aktivitas pendukung atau menghilangkan centang pendukung yang tidak dikerjakan. Buka <b>Susun pendukung</b> pada subkegiatan.{statusPeriode === "OPEN" && " Bobot pendukung akan dibagi ulang dan capaian subkegiatan ikut berubah."}</div>}
+    {statusPeriode === "OPEN" && !dapatMenyusun && !belumAdaBidang && rows.length > 0 && <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">Penyusunan aktivitas pendukung sedang ditutup. Perlu menambah atau melepas pendukung? Minta admin aplikasi membuka <b>akses susun pendukung</b> di layar Periode.</div>}
 
     <Panel>
       {memuat ? <p className="p-8 text-center text-sm text-slate-400">Memuat rencana…</p>

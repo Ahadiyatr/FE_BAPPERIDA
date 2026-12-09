@@ -45,7 +45,7 @@ export default function RencanaSayaDetail() {
   const utama = data.aktifitas.find((a) => a.tipeAktifitas === "UTAMA")
   const pendukung = data.aktifitas.filter((a) => a.tipeAktifitas === "PENDUKUNG" && a.dipakai)
   const dapatMencatat = data.periode?.status === "OPEN"
-  const dapatMenyusun = data.periode?.status === "DRAFT"
+  const dapatMenyusun = !!data.periode?.bolehSusunPendukung
   const dipakai = data.aktifitas.filter((a) => a.dipakai)
   const jumlahCatatan = data.aktifitas.reduce((n, a) => n + a.jumlahCatatan, 0)
   const jumlahLampiran = data.aktifitas.reduce((n, a) => n + a.jumlahLampiran, 0)
@@ -69,10 +69,13 @@ export default function RencanaSayaDetail() {
       </div>
     </Panel>
 
-    {dapatMenyusun && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Periode masih <b>DRAFT</b>: aktivitas pendukung dapat disusun di bawah. Pencatatan realisasi tersedia ketika periode berstatus <b>OPEN</b>.</div>}
+    {dapatMenyusun && !dapatMencatat && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Periode masih <b>DRAFT</b>: aktivitas pendukung dapat disusun di bawah. Pencatatan realisasi tersedia ketika periode berstatus <b>OPEN</b>.</div>}
+    {dapatMenyusun && dapatMencatat && !data.periode?.bypassAksesPendukung && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Akses susun pendukung <b>dibuka admin aplikasi</b>: aktivitas pendukung dapat disusun. Setiap perubahan membagi ulang bobot pendukung, sehingga capaian subkegiatan ikut berubah.</div>}
     {!dapatMencatat && !dapatMenyusun && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Rencana ini hanya dapat dilihat. Pencatatan realisasi tersedia ketika periode berstatus <b>OPEN</b>.</div>}
 
-    {dapatMenyusun && <SusunPendukung rencanaId={data.id} aktifitas={data.aktifitas} onBerubah={segarkan} />}
+    {dapatMencatat && !dapatMenyusun && <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">Penyusunan aktivitas pendukung sedang ditutup. Perlu menambah atau melepas pendukung? Minta admin aplikasi membuka <b>akses susun pendukung</b> di layar Periode.</div>}
+
+    {dapatMenyusun && <SusunPendukung rencanaId={data.id} aktifitas={data.aktifitas} onBerubah={segarkan} periodeOpen={dapatMencatat} />}
 
     <Panel judul={`Aktivitas (${dipakai.length})`}>
       <div className="overflow-x-auto"><table className="min-w-full divide-y divide-slate-200">

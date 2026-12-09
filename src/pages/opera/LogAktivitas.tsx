@@ -60,6 +60,8 @@ const IKON_AKSI: Record<AksiLog, LucideIcon> = {
   PULIHKAN: RotateCcw,
   BUKA_PERIODE: Unlock,
   KUNCI_PERIODE: Lock,
+  BUKA_AKSES_PENDUKUNG: Unlock,
+  TUTUP_AKSES_PENDUKUNG: Lock,
   UBAH_BOBOT: Scale,
   SALIN_RENCANA: Copy,
   TANDAI_SIAP: Check,
